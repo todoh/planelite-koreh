@@ -1,0 +1,667 @@
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #000;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    touch-action: none; 
+    display: flex;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    outline: none;
+}
+
+/* --- MENÚ PRINCIPAL --- */
+#mainMenuOverlay {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: transparent; 
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#mainMenuBox {
+    background: rgba(20, 20, 20, 0.95);
+    backdrop-filter: blur(10px); 
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    width: 400px;
+    max-width: 90%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+#mainMenuBox h1 {
+    margin-top: 0;
+    letter-spacing: 2px;
+    color: #f1c40f;
+}
+.menu-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 15px 0;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+.menu-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+.menu-btn-small {
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    cursor: pointer;
+    flex-grow: 1;
+    transition: 0.2s;
+}
+.menu-btn-small:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+.menu-btn-small.delete {
+    flex-grow: 0;
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border-color: rgba(231, 76, 60, 0.4);
+}
+.menu-btn-small.delete:hover {
+    background: rgba(231, 76, 60, 0.5);
+    color: white;
+}
+#saveList {
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+/* --- MODAL GUARDAR PARTIDA --- */
+#saveModalOverlay {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#saveModalBox {
+    background: rgba(20, 20, 20, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    width: 320px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+#saveNameInput {
+    width: 90%;
+    padding: 10px;
+    margin-top: 10px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: center;
+}
+#saveNameInput:focus {
+    outline: none;
+    border-color: #f1c40f;
+}
+
+/* --- UI SALUD --- */
+#healthOverlay {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 180px;
+    z-index: 200;
+    background: rgba(15, 15, 15, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+#healthOverlay p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+#healthBarContainer {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+#hpFill {
+    height: 100%;
+    background: #e74c3c;
+    transition: width 0.3s ease;
+    border-radius: 3px;
+}
+
+/* --- CROSSHAIR Y BOTÓN CÁMARA --- */
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.8);
+    font-size: 24px;
+    font-weight: bold;
+    z-index: 100;
+    pointer-events: none;
+    display: none;
+    text-shadow: 1px 1px 0 #000;
+}
+.cam-btn {
+    position: absolute;
+    right: 75px; 
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    padding: 2px 10px;
+    text-transform: uppercase;
+    font-weight: bold;
+    height: 20px;
+    transition: 0.2s;
+}
+.cam-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* --- SISTEMA DE DIÁLOGO MINIMALISTA --- */
+#dialogueOverlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: transparent;
+    z-index: 300;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 18vh;
+    pointer-events: none;
+}
+
+#dialogueBox {
+    background: rgba(15, 15, 15, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px 25px;
+    width: 80%;
+    max-width: 450px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    color: white;
+    text-align: center;
+    pointer-events: auto;
+    animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#dialogueName {
+    margin: 0 0 12px 0;
+    color: #f39c12;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+#dialogueText {
+    font-size: 15px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+#dialogueChoices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dialogue-btn {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.dialogue-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* --- INVENTARIO MINIMALISTA --- */
+#inventoryBar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(15, 15, 15, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    height: 115px; /* Altura ajustada para la hilera siempre visible */
+    display: flex;
+    flex-direction: column;
+    z-index: 200;
+    box-sizing: border-box;
+}
+
+#inventoryBar.expanded {
+    height: 45vh; 
+}
+
+/* Contenedor del tirador y el botón de menú */
+.inventory-header {
+    display: flex;
+    width: 100%;
+    height: 24px;
+    align-items: center;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.inventory-handle {
+    flex-grow: 1;
+    height: 100%;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    transition: color 0.2s;
+}
+
+.inventory-handle:hover {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.open-menu-btn {
+    position: absolute;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    padding: 2px 10px;
+    text-transform: uppercase;
+    font-weight: bold;
+    height: 20px;
+    transition: 0.2s;
+}
+
+.open-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* PESTAÑAS DEL INVENTARIO */
+.inventory-tabs {
+    display: none;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0 10px;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+#inventoryBar.expanded .inventory-tabs {
+    display: flex;
+    overflow-x: auto;
+}
+.inventory-tabs::-webkit-scrollbar {
+    height: 4px;
+}
+.inventory-tabs::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: color 0.2s, border-bottom 0.2s;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+}
+.tab-btn:hover {
+    color: rgba(255,255,255,0.8);
+}
+.tab-btn.active {
+    color: #f1c40f;
+    border-bottom: 2px solid #f1c40f;
+}
+
+.inventory-content {
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+#inventoryBar.expanded .inventory-content {
+    display: flex;
+}
+
+.inventory-content::-webkit-scrollbar {
+    width: 6px;
+}
+.inventory-content::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 3px;
+}
+
+.tab-content {
+    display: none;
+    flex-direction: column;
+}
+.tab-content.active {
+    display: flex;
+}
+
+#craftingContainer {
+    padding: 15px 20px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: transparent;
+    font-size: 13px;
+}
+
+/* HILERA DE OBJETOS SIEMPRE VISIBLE */
+.inventory-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 15px 20px;
+    min-height: 85px;
+    flex-shrink: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.inventory-grid::-webkit-scrollbar {
+    height: 6px;
+}
+.inventory-grid::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 3px;
+}
+
+.inventory-grid-npc {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 12px;
+    padding: 12px 20px;
+    justify-content: center;
+}
+
+.inventory-slot {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.inventory-slot:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.inventory-slot img {
+    max-width: 85%;
+    max-height: 85%;
+    pointer-events: none;
+    filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.4));
+}
+
+.inventory-slot .item-count {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: #1a1a1a;
+    color: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    width: 22px;
+    height: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    font-size: 10px;
+    pointer-events: none;
+}
+
+.inventory-slot.equipped {
+    border-color: #f1c40f;
+    background: rgba(241, 196, 15, 0.1);
+}
+
+.craft-btn {
+    background-color: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.3);
+    padding: 8px 14px;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.craft-btn:disabled {
+    background-color: rgba(255, 255, 255, 0.03);
+    cursor: not-allowed;
+    color: rgba(255, 255, 255, 0.3);
+    border-color: transparent;
+}
+
+.craft-btn:not(:disabled):hover {
+    background-color: rgba(46, 204, 113, 0.3);
+    border-color: rgba(46, 204, 113, 0.5);
+}
+
+/* --- SISTEMA DE NOTIFICACIONES DE BOTÍN --- */
+#notificationArea {
+    position: absolute;
+    top: 90px;
+    left: 20px;
+    z-index: 250;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.loot-notification {
+    background: rgba(15, 15, 15, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-left: 4px solid #f1c40f; 
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    animation: slideInLeft 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, 
+               fadeOutLoot 0.5s ease-in 3.5s forwards;
+}
+
+@keyframes slideInLeft { 
+    from { opacity: 0; transform: translateX(-30px); } 
+    to { opacity: 1; transform: translateX(0); } 
+}
+
+@keyframes fadeOutLoot { 
+    to { opacity: 0; transform: translateY(-15px) scale(0.95); } 
+}
+
+.loot-notification img {
+    width: 24px;
+    height: 24px;
+    filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.5));
+}
+
+/* --- MODAL DE TRUEQUE CON NPC --- */
+#npcTradeOverlay {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#npcTradeBox {
+    background: rgba(20, 20, 20, 0.98);
+    border: 1px solid rgba(46, 204, 113, 0.3);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    width: 350px;
+    max-width: 90%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* --- PANTALLA DE DEBUG (TIPO MINECRAFT) --- */
+#debugOverlay {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 13px;
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 9999;
+    white-space: pre;
+    text-shadow: 1px 1px 0 #000;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+
+/* --- MINIMAPA NUEVO DISEÑO --- */
+#minimapCanvas {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    z-index: 500;
+    border-radius: 50%;
+    
+    /* Efecto "pantalla táctica" */
+    border: 3px solid rgba(100, 255, 200, 0.3);
+    background: rgba(5, 15, 15, 0.8);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0, 255, 150, 0.15), inset 0 0 20px rgba(0,0,0,0.8);
+    
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: auto;
+}
+
+#minimapCanvas:hover {
+    border-color: rgba(100, 255, 200, 0.6);
+    box-shadow: 0 0 25px rgba(0, 255, 150, 0.25), inset 0 0 20px rgba(0,0,0,0.8);
+    transform: scale(1.02);
+}
+
+/* Estado Expandido */
+#minimapCanvas.expanded {
+    top: 50%;
+    right: 50%;
+    transform: translate(50%, -50%) !important; 
+    width: 85vw;
+    height: 85vh;
+    max-width: 900px;
+    max-height: 800px;
+    border-radius: 20px; 
+    
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+    cursor: grab;
+}
+
+#minimapCanvas.expanded:active {
+    cursor: grabbing;
+}
