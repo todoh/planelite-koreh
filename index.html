@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mundo Abierto Minimalista 2D - MULTIJUGADOR</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="mainMenuOverlay" style="display: none;">
+        <div id="mainMenuBox">
+            <h1>PLANELITE</h1>
+            <button class="menu-btn" onclick="startNewGame()" style="background-color: rgba(46, 204, 113, 0.2); border-color: #2ecc71;">Jugar Offline (Local)</button>
+            <button class="menu-btn" onclick="joinMultiplayer()" style="background-color: rgba(52, 152, 219, 0.2); border-color: #3498db; font-weight: bold; color: #3498db;">🌐 Conectar al Servidor</button>
+            
+            <div id="saveList"></div>
+            <button class="menu-btn" onclick="saveCurrentGame()" id="btnSaveGame" style="display:none;">Guardar Partida Actual</button>
+        </div>
+    </div>
+
+    <div id="saveModalOverlay" style="display: none;">
+        <div id="saveModalBox">
+            <h3 style="margin-top: 0; color: #f1c40f;">Guardar Partida</h3>
+            <p style="font-size: 14px; margin-bottom: 5px;">Introduce el nombre de la partida:</p>
+            <input type="text" id="saveNameInput" />
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="menu-btn-small" onclick="confirmSaveGame()">Guardar</button>
+                <button class="menu-btn-small delete" onclick="closeSaveModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="debugOverlay" style="display: none;"></div>
+    
+    <div id="healthOverlay" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <p style="margin: 0;"><span id="modalHp">100</span>% CV</p>
+            <p style="margin: 0; font-family: monospace; font-size: 14px; font-weight: bold; color: #f1c40f;" id="timeDisplay">14:24</p>
+        </div>
+        <div id="healthBarContainer">
+            <div id="hpFill"></div>
+        </div>
+        <div id="staminaBarContainer" style="width: 100%; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.4); overflow: hidden; margin-top: 4px;">
+            <div id="staminaFill" style="height: 100%; background: #3498db; transition: width 0.1s linear; border-radius: 2px; width: 100%;"></div>
+        </div>
+    </div>
+
+    <div id="notificationArea"></div>
+
+    <div id="dialogueOverlay" style="display: none;">
+        <div id="dialogueBox">
+            <h3 id="dialogueName">Nombre NPC</h3>
+            <p id="dialogueText">Texto del diálogo aquí...</p>
+            <div id="dialogueChoices"></div>
+        </div>
+    </div>
+
+    <div id="inventoryBar" style="display: none;">
+        <div class="inventory-header">
+            <div class="inventory-handle" onclick="toggleInventory()" id="inventoryIcon">▲ Abrir Menú ▲</div>
+            <button class="open-menu-btn" onclick="showMainMenu()">Menú</button>
+        </div>
+        
+        <div id="inventoryTabs" class="inventory-tabs">
+            <button class="tab-btn active" onclick="switchTab('crafting', event)">Taller de Crafteo</button>
+            <button class="tab-btn" onclick="switchTab('cards', event)">Cartas</button>
+            <button class="tab-btn" onclick="switchTab('equipment', event)">Equipamiento</button>
+            <button class="tab-btn" onclick="switchTab('appearance', event)">Apariencia</button>
+        </div>
+
+        <div class="inventory-content" id="expandedContent">
+            <div id="craftingContainer" class="tab-content active"></div>
+            <div id="cardsContainer" class="tab-content"><p style="color:#aaa; text-align:center; padding: 20px;">Sección Cartas (Próximamente)</p></div>
+            <div id="equipmentContainer" class="tab-content"><p style="color:#aaa; text-align:center; padding: 20px;">Sección Equipamiento (Próximamente)</p></div>
+            <div id="appearanceContainer" class="tab-content"><p style="color:#aaa; text-align:center; padding: 20px;">Sección Apariencia (Próximamente)</p></div>
+        </div>
+
+        <div id="inventoryGrid" class="inventory-grid"></div>
+    </div>
+
+    <div id="npcTradeOverlay" style="display: none;">
+        <div id="npcTradeBox">
+            <h3 style="margin-top: 0; color: #2ecc71;">Recursos del Aldeano</h3>
+            <p style="font-size: 13px; color: #aaa;">Haz clic en un objeto para recogerlo.</p>
+            <div id="npcTradeGrid" class="inventory-grid-npc"></div>
+            <button class="menu-btn-small" onclick="closeNPCTrade()" style="margin-top: 15px; width: 100%;">Cerrar</button>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="deathOverlay" style="display: none;">
+        <h1 style="color: #e74c3c; font-size: 48px; text-shadow: 2px 2px 0 #000;">HAS MUERTO</h1>
+        <p style="font-size: 20px; margin-bottom: 30px;">Tu aventura ha terminado aquí...</p>
+        <button class="menu-btn" onclick="respawnPlayer()">Reaparecer</button>
+        <button class="menu-btn" onclick="location.reload()" style="margin-top: 15px;">Volver al Menú Principal</button>
+    </div>
+
+    <script>window.Assets = {};</script>
+
+    <script src="setup.js"></script>
+    <script src="physics.js"></script>
+    <script src="inventoryIcons.js"></script>
+    <script src="inventory.js"></script>
+    <script src="crafting.js"></script>
+    <script src="terrain.js"></script>
+    <script src="environment.js"></script>
+    
+    <script src="underground.js"></script>
+    <script src="underground_Generation.js"></script>
+    <script src="underground_Wall.js"></script>
+    
+    <script src="treeSystem_Config.js"></script>
+    <script src="treeSystem_Builder.js"></script>
+    <script src="treeSystem_Entity.js"></script>
+    
+    <script src="foliageSystem_Config.js"></script>
+    <script src="foliageSystem_Builder.js"></script>
+    <script src="foliageSystem_Entity.js"></script>
+        
+    <script src="assets/rock.js"></script>
+    <script src="assets/pine.js"></script>
+    <script src="assets/stone.js"></script>
+    <script src="assets/stick.js"></script>
+    <script src="assets/wood.js"></script>
+    <script src="assets/berry.js"></script>
+    <script src="assets/mushroom.js"></script>
+    <script src="assets/flowers.js"></script>
+    <script src="assets/meat.js"></script>
+    <script src="assets/wheat.js"></script>
+    <script src="assets/cannabis.js"></script>
+    <script src="assets/deer.js"></script>
+    <script src="assets/gallina.js"></script>
+    <script src="assets/gallo.js"></script>
+    <script src="assets/pollo.js"></script>
+    <script src="assets/pavo_real.js"></script>
+    <script src="assets/camel.js"></script>
+    <script src="assets/rabbit.js"></script>
+    <script src="assets/paloma.js"></script>
+    <script src="assets/panda.js"></script>
+    <script src="assets/snake.js"></script>
+
+    <script src="assets/zebra.js"></script>
+    <script src="assets/cabra.js"></script>
+    <script src="assets/vaca.js"></script>
+    
+    <script src="assets/koala.js"></script>
+    <script src="assets/cerdo.js"></script>
+
+    <script src="assets/chest.js"></script>
+    <script src="assets/bicycle.js"></script>
+    <script src="assets/plantedLemonTree.js"></script>
+    <script src="assets/plantedWheat.js"></script>
+    <script src="assets/plantedCannabis.js"></script>
+    <script src="assets/cactus.js"></script>
+    <script src="assets/cherryTree.js"></script>
+    <script src="assets/bamboo.js"></script>
+    <script src="assets/hut.js"></script>
+    <script src="assets/cave.js"></script>
+    <script src="assets/torii.js"></script>
+    <script src="assets/temple.js"></script>
+    <script src="assets/dojo.js"></script>
+    <script src="assets/crystalCluster.js"></script>
+    <script src="assets/seed.js"></script>
+    <script src="assets/bandera.js"></script>
+
+    <script src="npcBase.js"></script>
+    <script src="npcTypes.js"></script>
+    <script src="npcRender.js"></script>
+    <script src="npcMovement.js"></script>
+    <script src="npcBehaviors.js"></script>
+    <script src="npcSchedules.js"></script>
+    <script src="npcMind.js"></script>
+    <script src="enemy.js"></script>
+
+    <script src="playerLogic.js"></script>
+    <script src="playerRender.js"></script>
+    <script src="player.js"></script>
+    <script src="playerTextures.js"></script>
+    <script src="playerLimbs.js"></script>
+    <script src="playerBicycle.js"></script>
+    <script src="playerModel.js"></script>
+    <script src="playerEquipment.js"></script>
+    
+    <script src="combat.js"></script>
+    <script src="recolection.js"></script>
+    <script src="world.js"></script>
+    <script src="saveSystem.js"></script>
+    <script src="controls.js"></script>
+    <script src="minimap.js"></script>
+    
+    <script src="multiplayer.js"></script>
+
+    <script src="audioSystem.js"></script>
+    <script src="stepSynthesizer.js"></script>
+    <script src="swingSynthesizer.js"></script> 
+    <script src="vacaSynthesizer.js"></script> 
+    <script src="footstepController.js"></script>
+    <script src="footprintSystem.js"></script>
+
+    <script src="engine.js"></script>
+</body>
+</html>
